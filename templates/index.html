@@ -1,0 +1,97 @@
+{% extends "layout.html" %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div id="alertBox"></div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-primary text-white text-center py-3">
+        <h4 class="mb-0">Share Your Feedback</h4>
+      </div>
+      <div class="card-body p-4">
+        <form id="feedbackForm">
+          <div class="mb-3">
+            <label for="name" class="form-label fw-bold">Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label fw-bold">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="rating" class="form-label fw-bold">Rating</label>
+            <select class="form-select" id="rating" name="rating" required>
+              <option value="" disabled selected>Choose a rating (1-5)</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="comments" class="form-label fw-bold">Comments</label>
+            <textarea
+              class="form-control"
+              id="comments"
+              name="comments"
+              rows="4"
+              required
+            ></textarea>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document
+    .getElementById("feedbackForm")
+    .addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      let formData = new FormData(this);
+
+      fetch("/submit-feedback", {
+        method: "POST",
+        body: formData,
+      })
+        .then((response) => {
+          if (response.ok) {
+            let alertBox = document.getElementById("alertBox");
+            alertBox.innerHTML =
+              '<div class="alert alert-success alert-dismissible fade show" role="alert">Feedback submitted successfully!<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+            this.reset();
+          } else {
+            let alertBox = document.getElementById("alertBox");
+            alertBox.innerHTML =
+              '<div class="alert alert-danger alert-dismissible fade show" role="alert">Error submitting feedback. Please try again.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+          }
+        })
+        .catch((error) => {
+          let alertBox = document.getElementById("alertBox");
+          alertBox.innerHTML =
+            '<div class="alert alert-danger alert-dismissible fade show" role="alert">Network error. Please check your connection.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+        });
+    });
+</script>
+{% endblock %}
